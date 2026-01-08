@@ -59,7 +59,7 @@ export default function Signup({ setToken }) {
         onSubmit={submit}
       >
         {/* Heading */}
-        <h2 className="text-3xl font-bold text-center text-green-800 mb-4">
+        <h2 className="text-3xl font-bold text-center text-cyan-950 mb-4">
           Create Your Account
         </h2>
         <p className="text-center text-gray-500 mb-6">
@@ -157,7 +157,7 @@ export default function Signup({ setToken }) {
         <button
           type="submit"
           disabled={loading || !acceptTerms}
-          className="w-full py-3 bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white font-semibold rounded-lg transition shadow-md"
+          className="w-full py-3 bg-blue-950 hover:bg-green-800 disabled:opacity-50 text-white font-semibold rounded-lg transition shadow-md"
         >
           {loading ? "Creating account..." : "Sign Up"}
         </button>

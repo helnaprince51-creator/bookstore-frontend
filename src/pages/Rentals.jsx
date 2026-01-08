@@ -20,39 +20,54 @@ export default function Rentals() {
 
   return (
     <div className="min-h-screen bg-yellow-50 p-6">
-      <h2 className="text-3xl font-bold text-green-800 mb-6 text-center">
+      {/* Page Title */}
+      <h2 className="text-3xl font-bold text-blue-950 mb-10 text-center">
         My Rented Books
       </h2>
 
+      {/* Empty State */}
       {rentals.length === 0 && (
-        <p className="text-center text-gray-500 mt-10 text-lg">
+        <p className="text-center text-blue-900/70 mt-12 text-lg">
           You have no rented books.
         </p>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Rentals Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {rentals.map((r) => (
           <div
             key={r._id}
-            className="bg-white rounded-2xl shadow-lg p-5 border border-gray-200 hover:shadow-2xl transition duration-300"
+            className="group bg-white rounded-3xl shadow-lg border border-blue-100 
+                       hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
           >
-            <h3 className="font-semibold text-xl text-green-700 mb-2">
-              {r.book.title}
-            </h3>
-            <p className="text-gray-600 mb-1">
-              <span className="font-medium">Author:</span> {r.book.author}
-            </p>
-            <p className="text-gray-600 mb-3">
-              <span className="font-medium">Rented On:</span>{" "}
-              {new Date(r.rentedAt).toLocaleDateString()}
-            </p>
+            {/* Card Header */}
+            <div className="px-6 pt-6 pb-4 border-b border-blue-100">
+              <h3 className="font-semibold text-xl text-blue-950 line-clamp-2">
+                {r.book.title}
+              </h3>
+              <p className="text-sm text-blue-900 mt-1">
+                by <span className="font-medium">{r.book.author}</span>
+              </p>
+            </div>
 
-            <button
-              onClick={() => returnBook(r._id)}
-              className="mt-2 w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-semibold transition duration-300"
-            >
-              Return Book
-            </button>
+            {/* Card Body */}
+            <div className="px-6 py-4">
+              <p className="text-blue-900 text-sm mb-1">
+                <span className="font-medium">Rented On:</span>{" "}
+                {new Date(r.rentedAt).toLocaleDateString()}
+              </p>
+            </div>
+
+            {/* Card Footer */}
+            <div className="px-6 pb-6">
+              <button
+                onClick={() => returnBook(r._id)}
+                className="w-full bg-blue-950 hover:bg-blue-900 text-yellow-50 
+                           py-2.5 rounded-xl font-semibold transition duration-300"
+              >
+                Return Book
+              </button>
+            </div>
           </div>
         ))}
       </div>

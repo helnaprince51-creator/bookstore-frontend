@@ -1,82 +1,122 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import API from "../api/api";
 
 export default function BookDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
+
   const [book, setBook] = useState(null);
+  const [commentText, setCommentText] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Load book details
+  const token = localStorage.getItem("token");
+
   const loadBook = async () => {
-    try {
-      const res = await API.get(`/books/${id}`);
-      setBook(res.data);
-    } catch (err) {
-      console.error(err);
-      alert("Failed to load book details");
-    }
+    const res = await API.get(`/books/${id}`);
+    setBook(res.data);
   };
 
   useEffect(() => {
     loadBook();
   }, [id]);
 
-  // Rent book
-  const rentBook = async () => {
+  /* ===== LIKE BOOK ===== */
+  const likeBook = async () => {
+    if (!token) {
+      alert("Please login first");
+      navigate("/login");
+      return;
+    }
+
     try {
-      setLoading(true);
-      await API.post(`/rentals/rent/${id}`);
-      await loadBook(); // Refresh book status
-      alert("Book rented successfully 📚");
+      const res = await API.post(`/books/like/${id}`);
+      // res.data.likes is a number (count)
+      setBook(prev => ({
+        ...prev,
+        likes: Array(res.data.likes).fill("x"), // only for rendering count
+      }));
     } catch (err) {
-      console.error(err);
-      alert(err.response?.data?.message || "Rent failed");
-    } finally {
-      setLoading(false);
+      alert(err.response?.data?.message || "Like failed");
     }
   };
 
-  if (!book) return <p className="p-6">Loading...</p>;
+  /* ===== ADD COMMENT ===== */
+  const addComment = async () => {
+    if (!token) {
+      alert("Please login first");
+      navigate("/login");
+      return;
+    }
+
+    if (!commentText.trim()) return;
+
+    try {
+      const res = await API.post(`/books/comment/${id}`, { text: commentText });
+      setBook(prev => ({ ...prev, comments: res.data }));
+      setCommentText("");
+    } catch (err) {
+      alert(err.response?.data?.message || "Comment failed");
+    }
+  };
+
+  /* ===== RENT BOOK ===== */
+  const rentBook = async () => {
+    if (!token) {
+      alert("Please login first");
+      navigate("/login");
+      return;
+    }
+
+    setLoading(true);
+    await API.post(`/rentals/rent/${id}`);
+    await loadBook();
+    setLoading(false);
+  };
+
+  if (!book) return <p>Loading...</p>;
 
   return (
-    <div className="p-6 max-w-xl mx-auto">
-      <img
-        src={book.image}
-        alt={book.title}
-        className="w-full h-60 object-cover mb-4 rounded"
-      />
+    <div className="max-w-xl mx-auto p-6 bg-white shadow rounded">
+      <img src={book.image} alt={book.title} className="w-full h-64 object-cover rounded mb-4" />
 
-      <h2 className="text-2xl font-bold mb-1">{book.title}</h2>
-      <p className="text-gray-600">Author: {book.author}</p>
-      <p className="text-gray-600">Genre: {book.genre}</p>
-      <p className="mt-2">
-        Status:{" "}
-        <span
-          className={`font-semibold ${
-            book.available ? "text-green-600" : "text-red-600"
-          }`}
-        >
-          {book.available ? "Available" : "Rented"}
-        </span>
-      </p>
+      <h2 className="text-3xl font-bold">{book.title}</h2>
+      <p>Author: {book.author}</p>
+      <p>Genre: {book.genre}</p>
+      <p>Year: {book.year}</p>
+      <p>ISBN: {book.isbn}</p>
 
-      <p className="mt-2">👍 Likes: {book.likes}</p>
+      <p className="mt-2 font-semibold">👍 Likes: {book.likes.length}</p>
 
-      {/* RENT BUTTON */}
-      {book.available ? (
-        <button
-          onClick={rentBook}
-          disabled={loading}
-          className="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded disabled:opacity-50"
-        >
-          {loading ? "Renting..." : "Rent Book"}
-        </button>
-      ) : (
-        <p className="mt-4 text-sm text-gray-500">
-          This book is currently rented
-        </p>
-      )}
+      <div className="flex gap-2 mt-3">
+        <button onClick={likeBook} className="bg-blue-600 text-white px-4 py-2 rounded">Like</button>
+        {book.available && (
+          <button onClick={rentBook} disabled={loading} className="bg-amber-800 text-white px-4 py-2 rounded">
+            {loading ? "Renting..." : "Rent"}
+          </button>
+        )}
+      </div>
+
+      <div className="mt-6">
+        <h3 className="font-semibold mb-2">Comments</h3>
+
+        {book.comments.map((c, i) => (
+          <div key={i} className="border p-2 rounded mb-2">
+            <p>{c.text}</p>
+            <small>- {c.user?.name}</small>
+          </div>
+        ))}
+
+        <div className="flex gap-2 mt-2">
+          <input
+            value={commentText}
+            onChange={e => setCommentText(e.target.value)}
+            className="flex-1 border p-2 rounded"
+            placeholder="Write a comment..."
+          />
+          <button onClick={addComment} className="bg-green-600 text-white px-4 py-2 rounded">Comment</button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -14,14 +14,26 @@ export default function AdminDashboard() {
     image: "",
   });
 
+  // ================= LOAD BOOKS =================
   const loadBooks = async () => {
-    const res = await API.get("/books");
-    setBooks(res.data);
+    try {
+      const res = await API.get("/books");
+      setBooks(res.data);
+    } catch (err) {
+      console.error("Error loading books:", err);
+      alert("Failed to load books");
+    }
   };
 
+  // ================= LOAD USERS =================
   const loadUsers = async () => {
-    const res = await API.get("/admin/users");
-    setUsers(res.data);
+    try {
+      const res = await API.get("/admin/users");
+      setUsers(res.data);
+    } catch (err) {
+      console.error("Error loading users:", err);
+      alert("Failed to load users");
+    }
   };
 
   useEffect(() => {
@@ -29,20 +41,33 @@ export default function AdminDashboard() {
     loadUsers();
   }, []);
 
+  // ================= TOGGLE BLOCK USER =================
   const toggleBlock = async (id) => {
-    await API.put(`/admin/users/toggle-block/${id}`);
-    loadUsers();
+    try {
+      await API.put(`/admin/users/toggle-block/${id}`);
+      loadUsers();
+    } catch (err) {
+      console.error("Error toggling user block:", err);
+      alert("Failed to update user status");
+    }
   };
 
+  // ================= TOGGLE BOOK AVAILABILITY =================
   const toggleBookStatus = async (id) => {
-    await API.put(`/admin/toggle-book/${id}`);
-    loadBooks();
+    try {
+      await API.put(`/admin/books/toggle/${id}`);
+      loadBooks();
+    } catch (err) {
+      console.error("Error toggling book status:", err);
+      alert("Failed to update book status");
+    }
   };
 
+  // ================= ADD NEW BOOK =================
   const handleAddBook = async (e) => {
     e.preventDefault();
     try {
-      await API.post("/admin/books/add", newBook); // backend route to add book
+      await API.post("/admin/books/add", newBook);
       setShowAddBook(false);
       setNewBook({
         title: "",
@@ -55,6 +80,7 @@ export default function AdminDashboard() {
       loadBooks();
       alert("Book added successfully!");
     } catch (err) {
+      console.error("Error adding book:", err);
       alert(err.response?.data?.message || "Failed to add book");
     }
   };
